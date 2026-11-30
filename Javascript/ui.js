@@ -17,11 +17,17 @@ SKYO.UI = (() => {
   let reduced = false;
   let finePointer = false;
 
-  /* ---------- Boot sequence ---------- */
+  /* ---------- Studio intro (boot) ----------
+     Comet -> logo stamps in letter by letter -> flicker -> tagline -> three
+     terminal lines -> fade. Studio name and tagline come from data-studio /
+     data-tagline on #boot (see index.html). Click or any key skips. */
 
   const initBoot = (done) => {
     const boot = $("#boot");
+    let finished = false;
     const finish = () => {
+      if (finished) return;
+      finished = true;
       document.body.classList.add("is-loaded");
       if (boot) {
         boot.classList.add("done");
@@ -30,31 +36,60 @@ SKYO.UI = (() => {
       done();
     };
 
-    if (reduced || sessionStorage.getItem("skyoBoot")) {
+    if (!boot || sessionStorage.getItem("skyoBoot")) {
       if (boot) boot.remove();
       document.body.classList.add("is-loaded");
       done();
       return;
     }
     sessionStorage.setItem("skyoBoot", "1");
+
+    const studio = (boot.dataset.studio || "skyo").trim();
+    const tagline = (boot.dataset.tagline || "presents").trim();
+    const logo = $("#splash-logo");
+    const tag = $("#splash-tag");
+    if (logo) {
+      let i = 0;
+      studio.split(" ").forEach((word, w) => {
+        if (w) logo.appendChild(document.createTextNode(" "));
+        const span = document.createElement("span");
+        span.className = "splash-word";
+        [...word].forEach((ch) => {
+          const l = document.createElement("span");
+          l.className = "splash-ltr";
+          l.textContent = ch;
+          l.style.setProperty("--i", i++);
+          span.appendChild(l);
+        });
+        logo.appendChild(span);
+      });
+    }
+    if (tag) tag.textContent = tagline;
+
+    const timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    const skip = () => {
+      timers.forEach(clearTimeout);
+      finish();
+    };
+    boot.addEventListener("click", skip, { once: true });
+    addEventListener("keydown", skip, { once: true });
+
+    if (reduced) {
+      boot.classList.add("is-logo", "is-tag", "no-anim");
+      at(900, finish);
+      return;
+    }
+
     const pre = $("#boot-text");
-    const lines = [
-      "skyo.dev portfolio v4.0",
-      "> compiling shaders ....... ok",
-      "> allocating bloom ........ ok",
-      "> growing neurons ......... ok",
-      "> linking synapses ........ ok",
-      "> ready",
-    ];
-    let i = 0;
-    (function nextLine() {
-      if (i < lines.length) {
-        pre.textContent += (i ? "\n" : "") + lines[i++];
-        setTimeout(nextLine, 200);
-      } else {
-        setTimeout(finish, 320);
-      }
-    })();
+    const lines = ["> compiling shaders ... ok", "> loading the city .... ok", "> ready"];
+    at(80, () => boot.classList.add("is-comet"));
+    at(760, () => boot.classList.add("is-logo"));
+    at(1750, () => boot.classList.add("is-tag"));
+    lines.forEach((line, k) => at(2300 + k * 170, () => {
+      if (pre) pre.textContent += (k ? "\n" : "") + line;
+    }));
+    at(3150, finish);
   };
 
   /* ---------- Hero name: split into per-letter 3D spans ---------- */

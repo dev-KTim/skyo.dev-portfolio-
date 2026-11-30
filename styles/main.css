@@ -196,24 +196,147 @@ body.no-webgl {
   color: var(--cyan);
 }
 
-/* ---------- Boot sequence ---------- */
+/* ---------- Studio intro (boot) ---------- */
 
 #boot {
   position: fixed;
   inset: 0;
   z-index: 30;
-  background: var(--bg);
+  background: #07050b;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  cursor: pointer;
   transition: opacity 0.5s var(--ease);
 }
 #boot.done { opacity: 0; pointer-events: none; }
-#boot pre {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  color: var(--cyan);
-  margin: 0;
+/* CRT scanlines over the whole splash */
+#boot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.28) 2px 4px);
+  pointer-events: none;
 }
+/* the flash when the logo lands */
+#boot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#boot.is-logo:not(.no-anim)::after { animation: splash-flash 0.14s steps(1) forwards; }
+@keyframes splash-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+
+.splash {
+  position: relative;
+  width: min(900px, 92vw);
+  height: 40vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+/* comet: a cyan pixel with a trail of sparks, flies across at logo height */
+.comet {
+  position: absolute;
+  top: calc(50% - 1.4rem);
+  left: -8%;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  opacity: 0;
+  box-shadow:
+    0 0 12px var(--cyan),
+    -16px 2px 0 -1px rgba(13, 255, 235, 0.95),
+    -32px -3px 0 -2px rgba(13, 255, 235, 0.8),
+    -48px 4px 0 -2px rgba(148, 58, 223, 0.8),
+    -64px -2px 0 -3px rgba(148, 58, 223, 0.6),
+    -84px 3px 0 -3px rgba(225, 0, 255, 0.5),
+    -108px -4px 0 -3px rgba(225, 0, 255, 0.3);
+}
+#boot.is-comet .comet { animation: comet-fly 0.95s cubic-bezier(0.3, 0, 0.7, 1) forwards; }
+@keyframes comet-fly {
+  0%   { opacity: 0; transform: translate(0, 40px); }
+  8%   { opacity: 1; }
+  50%  { transform: translate(60vw, -40px); }
+  92%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(110vw, 20px); }
+}
+
+.splash-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 11vw, 7.5rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(148, 58, 223, 0.8), 0 0 50px rgba(148, 58, 223, 0.45);
+  font-variant-ligatures: none;
+}
+.splash-word { display: inline-block; white-space: nowrap; }
+.splash-ltr {
+  display: inline-block;
+  opacity: 0;
+  transform: scale(2.4);
+}
+#boot.is-logo .splash-ltr {
+  animation: ltr-stamp 0.26s steps(3) forwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes ltr-stamp {
+  0%   { opacity: 0; transform: scale(2.4); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* retro flicker once every letter has landed */
+#boot.is-logo .splash-logo { animation: logo-flicker 1.1s steps(1) 0.75s 1; }
+@keyframes logo-flicker {
+  0%, 100% { opacity: 1; }
+  12% { opacity: 0.15; }
+  18% { opacity: 1; }
+  26% { opacity: 0.3; }
+  32% { opacity: 1; }
+}
+
+.splash-tag {
+  font-family: var(--font-mono);
+  font-size: clamp(0.8rem, 1.6vw, 1rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+#boot.is-tag .splash-tag { opacity: 1; transform: none; }
+
+#boot pre {
+  position: absolute;
+  left: var(--pad-x);
+  bottom: 2.2rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  min-height: 3.6em;
+}
+.splash-skip {
+  position: absolute;
+  right: var(--pad-x);
+  bottom: 2.2rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  opacity: 0.6;
+}
+
+#boot.no-anim .splash-ltr { opacity: 1; transform: none; }
+#boot.no-anim .comet { display: none; }
 
 /* ---------- Scroll progress / skip link ---------- */
 
@@ -1034,6 +1157,7 @@ body.is-loaded .hud { opacity: 1; }
   }
   [data-reveal], [data-stagger] > * { opacity: 1; transform: none; }
   .hero-name .ltr { opacity: 1; transform: none; }
+  .splash-ltr { opacity: 1; transform: none; }
   .caret, .caret-block { animation: none; }
   .hero-inner { transform: none !important; opacity: 1 !important; }
 

@@ -38,8 +38,23 @@
   <!-- Clickable neuron labels, projected from brain space each frame -->
   <nav id="node-labels" aria-label="Repositories in the brain" hidden></nav>
 
-  <!-- Boot sequence (first visit per session) -->
-  <div id="boot" aria-hidden="true"><pre id="boot-text"></pre></div>
+  <!-- ======================================================================
+       STUDIO INTRO (first visit per session), 90s cartridge-splash style:
+       a comet flies across, the studio logo stamps in, "presents" fades up.
+
+       >>> EDIT HERE: your studio name and tagline. <<<
+       data-studio  = the big logo text  (keep it short, 1 to 2 words)
+       data-tagline = the small line under it
+       ====================================================================== -->
+  <div id="boot" aria-hidden="true" data-studio="skyo studios" data-tagline="presents">
+    <div class="splash">
+      <span class="comet" aria-hidden="true"></span>
+      <div class="splash-logo" id="splash-logo"></div>
+      <div class="splash-tag" id="splash-tag"></div>
+    </div>
+    <pre id="boot-text"></pre>
+    <span class="splash-skip">click to skip</span>
+  </div>
 
   <div class="scroll-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
