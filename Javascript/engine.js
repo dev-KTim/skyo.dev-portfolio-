@@ -492,7 +492,8 @@ SKYO.Engine = class {
       this._allocTargets(w, h);
     }
     gl.viewport(0, 0, w, h);
-    this.pointScale = h / 760;
+    // CSS-pixel based; render() multiplies by dpr once to get device pixels
+    this.pointScale = canvas.clientHeight / 760;
     this.aspect = w / h || 1;
   }
 

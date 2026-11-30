@@ -17,6 +17,13 @@ SKYO.UI = (() => {
   let reduced = false;
   let finePointer = false;
 
+  /* sessionStorage throws (not just returns null) when a browser blocks site
+     data, e.g. Safari "Block all cookies". Never let that take the page down. */
+  const store = {
+    get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* storage blocked */ } },
+  };
+
   /* ---------- Studio intro (boot) ----------
      Comet -> logo stamps in letter by letter -> flicker -> tagline -> three
      terminal lines -> fade. Studio name and tagline come from data-studio /
@@ -36,13 +43,13 @@ SKYO.UI = (() => {
       done();
     };
 
-    if (!boot || sessionStorage.getItem("skyoBoot")) {
+    if (!boot || store.get("skyoBoot")) {
       if (boot) boot.remove();
       document.body.classList.add("is-loaded");
       done();
       return;
     }
-    sessionStorage.setItem("skyoBoot", "1");
+    store.set("skyoBoot", "1");
 
     const studio = (boot.dataset.studio || "skyo").trim();
     const tagline = (boot.dataset.tagline || "presents").trim();
@@ -356,6 +363,7 @@ SKYO.UI = (() => {
       ctx.clearRect(0, 0, W, H);
       built = true;
       render();
+      drawUser();
     };
 
     const drawDrips = (it) => {
@@ -394,17 +402,20 @@ SKYO.UI = (() => {
       if (!built) return;
       const target = Math.round(progress * total);
       if (target < drawn) {
+        // scrolling back lifts the paint: clear, repaint up to target, then
+        // replay the visitor's own spray exactly once on top
         ctx.clearRect(0, 0, W, H);
-        drawn = 0;
-      }
-      if (target > drawn) {
-        drawRange(drawn, target);
+        drawRange(0, target);
         drawn = target;
         drawUser();
+      } else if (target > drawn) {
+        drawRange(drawn, target);
+        drawn = target;
       }
     };
 
     tagProgress = (p) => {
+      if (reduced) return; // fully painted, no scroll-driven spray
       const next = Math.min(1, Math.max(0, p * 1.25));
       if (Math.abs(next - progress) < 0.002) return;
       progress = next;
@@ -427,23 +438,41 @@ SKYO.UI = (() => {
       }
       if (user.length > 60000) user.splice(0, 20000);
     };
+    // Touch: pointerdown also starts every scroll gesture (touch-action: pan-y),
+    // so a finger only sprays after a 280 ms hold that did not turn into a pan.
+    let hold = null;
+    const cancelHold = () => {
+      if (hold) { clearTimeout(hold.timer); hold = null; }
+    };
     canvas.addEventListener("pointerdown", (e) => {
       const [x, y] = toCanvas(e);
-      if (e.pointerType === "touch") { burst(x, y, 60); return; }
+      if (e.pointerType === "touch") {
+        cancelHold();
+        hold = {
+          x0: e.clientX, y0: e.clientY,
+          timer: setTimeout(() => { hold = null; burst(x, y, 70); nextCan(); }, 280),
+        };
+        return;
+      }
       spraying = true;
       canvas.setPointerCapture(e.pointerId);
       burst(x, y, 24);
     });
     canvas.addEventListener("pointermove", (e) => {
+      if (hold && Math.hypot(e.clientX - hold.x0, e.clientY - hold.y0) > 8) cancelHold();
       if (!spraying) return;
       const [x, y] = toCanvas(e);
       burst(x, y, 16);
     });
-    const stop = () => {
-      if (!spraying) return;
-      spraying = false;
+    const nextCan = () => {
       can = (can + 1) % cans.length;
       canvas.parentElement.style.setProperty("--can", cans[can]);
+    };
+    const stop = () => {
+      cancelHold();
+      if (!spraying) return;
+      spraying = false;
+      nextCan();
     };
     canvas.addEventListener("pointerup", stop);
     canvas.addEventListener("pointercancel", stop);
@@ -574,12 +603,12 @@ SKYO.UI = (() => {
 
     const banner = $("#privacy-banner");
     const ok = $("#privacy-banner-ok");
-    if (banner && !sessionStorage.getItem("privacyBannerAck")) {
+    if (banner && !store.get("privacyBannerAck")) {
       banner.hidden = false;
     }
     if (ok) {
       ok.addEventListener("click", () => {
-        sessionStorage.setItem("privacyBannerAck", "1");
+        store.set("privacyBannerAck", "1");
         banner.hidden = true;
       });
     }
@@ -591,18 +620,20 @@ SKYO.UI = (() => {
     reduced = opts.reduced;
     finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    initHeroName();
-    initReveals();
-    initTimeline();
-    initTilt();
-    initMagnetic();
-    initTagWall();
-    initNav();
-    initScramble();
-    initMisc();
-    if (opts.noWebgl) initFallbackChrome();
-
-    initBoot(() => startTypewriter());
+    const safe = (fn) => {
+      try { fn(); } catch (e) { console.warn("[skyo]", e); }
+    };
+    safe(initHeroName);
+    safe(() => initBoot(() => safe(startTypewriter)));
+    safe(initReveals);
+    safe(initTimeline);
+    safe(initTilt);
+    safe(initMagnetic);
+    safe(initTagWall);
+    safe(initNav);
+    safe(initScramble);
+    safe(initMisc);
+    if (opts.noWebgl) safe(initFallbackChrome);
   };
 
   /* Chapter progress from the director (or the fallback loop). */

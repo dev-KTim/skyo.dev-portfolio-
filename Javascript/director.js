@@ -6,7 +6,7 @@
    move with the scroll (hero exit, horizontal project track, HUD).
 
    Chapters: hero (brain) -> now (server rack) -> projects (one model per
-   card, horizontal pan) -> skills (nebula) -> path (git graph) ->
+   card, horizontal pan) -> skills (nebula) -> path (metro map) ->
    contact (horizon).
    ========================================================================== */
 
@@ -60,6 +60,15 @@ SKYO.Director = class {
     this._buildChapters();
     this._buildLabels();
     this._measure();
+
+    // Keyboard: tabbing into a project card scrolls the page to that card's
+    // pan position instead of letting the browser scroll the clipped track.
+    if (this.track && !this.reduced) {
+      this.track.addEventListener("focusin", (e) => {
+        const card = e.target.closest(".proj-card");
+        if (card && !card.classList.contains("is-current")) this.scrollToProject(card.id, true);
+      });
+    }
 
     // the room around the camera, lerped between places
     this.env = Object.assign({ travel: 0, look: [0, 0] }, SKYO.Director.ROOMS.hero);
@@ -153,7 +162,7 @@ SKYO.Director = class {
   }
 
   /* Scroll position that centres project `id` in the horizontal track. */
-  scrollToProject(id) {
+  scrollToProject(id, instant) {
     const i = this.cards.findIndex((c) => c.id === id);
     const p = this.projects;
     if (i < 0 || !p) return;
@@ -161,6 +170,11 @@ SKYO.Director = class {
     const target = this.reduced
       ? this.cards[i].getBoundingClientRect().top + window.scrollY - 120
       : p.top + (i / n) * p.pinLen;
+    if (instant && !this.reduced) {
+      window.scrollTo({ top: target, behavior: "auto" });
+      this.trackPos = i; // land the pan now, not after the damping catches up
+      return;
+    }
     window.scrollTo({ top: target, behavior: this.reduced ? "auto" : "smooth" });
   }
 
@@ -345,6 +359,8 @@ SKYO.Director = class {
     if (this.track && !this.reduced) {
       const x = n > 1 ? this.M.lerp(this.cardX[i], this.cardX[i + 1], f) : 0;
       this.track.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+      const clip = this.track.parentElement;
+      if (clip && clip.scrollLeft) clip.scrollLeft = 0;
       for (let k = 0; k < n; k++) {
         const d = Math.min(Math.abs(this.trackPos - k), 1.6);
         this.cards[k].style.setProperty("--d", d.toFixed(3));
@@ -362,6 +378,14 @@ SKYO.Director = class {
   _anchorOffset(ch, dist) {
     let nx = 0, ny = 0;
     const a = this.narrow ? ch.anchorNarrow : ch.anchor;
+    if (ch.anchorEl) {
+      const r = ch.anchorEl.getBoundingClientRect();
+      if (!r.width || !r.height) {
+        // anchor not laid out (unpinned fallback): park the model to the side
+        const fb = this.narrow ? { x: 0, y: 0 } : { x: 0.5, y: 0 };
+        return { x: fb.x, y: fb.y };
+      }
+    }
     if (!this.narrow && ch.anchorEl) {
       const r = ch.anchorEl.getBoundingClientRect();
       nx = ((r.left + r.width / 2) / window.innerWidth) * 2 - 1;

@@ -24,12 +24,30 @@
     document.body.classList.add("no-webgl");
   }
 
-  SKYO.UI.init({ reduced, noWebgl: !engine });
+  const unblock = () => {
+    document.body.classList.add("is-loaded");
+    const boot = document.getElementById("boot");
+    if (boot) boot.remove();
+  };
+
+  try {
+    SKYO.UI.init({ reduced, noWebgl: !engine });
+  } catch (err) {
+    console.warn("[skyo] ui", err);
+    unblock();
+  }
 
   if (engine) {
-    SKYO.app = {
-      engine,
-      director: new SKYO.Director(engine, { reduced }),
-    };
+    try {
+      SKYO.app = {
+        engine,
+        director: new SKYO.Director(engine, { reduced }),
+      };
+    } catch (err) {
+      // the 3D story failed after WebGL came up: fall back to the static page
+      console.warn("[skyo] director", err);
+      document.body.classList.add("no-webgl");
+      unblock();
+    }
   }
 })();
