@@ -1,0 +1,1113 @@
+@font-face {
+  font-family: Inter;
+  src: url(schrift/inter.woff) format('woff');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url(schrift/robotomono.woff) format('woff');
+  font-weight: 100 700;
+  font-display: swap;
+}
+:root {
+  --licht: #ff6a3d;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: #0a0a0a;
+  color: #fff;
+  font:
+    500 17px/1.42 Inter,
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  overflow-x: hidden;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--licht);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mono {
+  font-family: Mono, ui-monospace, Consolas, monospace;
+}
+.sprung {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 9;
+  background: #fff;
+  color: #0a0a0a;
+  padding: 12px 18px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+.sprung:focus {
+  top: 16px;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+b {
+  font-weight: 800;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+svg.voll {
+  fill: currentColor;
+  stroke: none;
+}
+#welt,
+#mass {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  display: none;
+}
+#mass {
+  visibility: hidden;
+  pointer-events: none;
+}
+.stapel {
+  font-family: Mono, ui-monospace, Consolas, monospace;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+  color: var(--licht);
+}
+.klein {
+  font-size: 14px;
+  color: #c4c4c4;
+}
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-weight: 700;
+  text-decoration: none;
+  background: #ffffff1f;
+  color: #fff;
+}
+.knopf.voll,
+.knopf[aria-pressed='true'] {
+  background: var(--licht);
+  color: #0a0a0a;
+}
+.taten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- ohne WebGL: eine normale, lesbare Seite ---------- */
+html:not(.gl) .nur-gl,
+html:not(.gl) #etikett,
+html:not(.gl) #werte {
+  display: none;
+}
+html:not(.gl) #leiste {
+  position: absolute;
+  right: 4vw;
+  top: 12px;
+  z-index: 6;
+}
+.knoepfe {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.knoepfe > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #ffffffe0;
+}
+.knoepfe .mono {
+  font-size: 15px;
+}
+#dock {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 10px 4vw;
+  background: #0a0a0a;
+  overflow-x: auto;
+}
+#dock a {
+  display: flex;
+  align-items: center;
+  padding: 10px 13px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 99px;
+}
+section {
+  padding: 9vh 6vw;
+  border-top: 1px solid #242424;
+}
+section:first-child {
+  border: 0;
+  padding-top: 4vh;
+}
+section img,
+section canvas {
+  width: min(300px, 62vw);
+  border-radius: 22px;
+  display: block;
+  margin-bottom: 26px;
+}
+@media (min-width: 900px) {
+  html:not(.gl) section:has(img, canvas) .inhalt {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 6vw;
+    align-items: center;
+  }
+  html:not(.gl) section :is(img, canvas) {
+    margin: 0;
+  }
+}
+@media (max-width: 899px) {
+  html:not(.gl) #leiste {
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 4vw 0;
+  }
+}
+.gross {
+  font-weight: 900;
+  font-size: min(27vw, 42svh);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: #ff6a3d;
+  margin-bottom: 0.22em;
+}
+.tafel {
+  max-width: 36em;
+}
+.tafel.weit,
+.tafel.breit,
+.tafel.streif {
+  max-width: 1100px;
+}
+.tafel > * + * {
+  margin-top: 0.75em;
+}
+h1,
+h2 {
+  font-size: clamp(34px, 5vw, 60px);
+}
+.kopfzeile {
+  font-size: 14px;
+  color: #c4c4c4;
+}
+.zahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.4em;
+}
+.zahlen b {
+  color: var(--licht);
+}
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 2.4em;
+}
+dt {
+  font-size: 14px;
+  color: #c4c4c4;
+}
+dd {
+  font-weight: 700;
+}
+.liste li {
+  display: grid;
+  grid-template-columns: 13.5em 1fr 20em 5.4em;
+  gap: 0 18px;
+  align-items: center;
+  padding: 4px 0;
+}
+.liste li + li {
+  border-top: 1px solid #ffffff24;
+}
+.liste a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font-weight: 700;
+}
+.liste .name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.stand {
+  font-size: 15px;
+  color: #c4c4c4;
+}
+.repos li + li,
+.weg li + li {
+  margin-top: 0.7em;
+}
+.weg b {
+  display: block;
+}
+.weg span {
+  color: #dcdcdc;
+}
+.werkzeuge {
+  columns: 2 18em;
+}
+.werkzeuge li {
+  padding: 3px 0;
+  break-inside: avoid;
+}
+.post {
+  font-weight: 800;
+  font-size: clamp(23px, 4.4vw, 44px);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  display: inline-block;
+}
+.wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5em;
+}
+.wege a {
+  padding: 9px 0;
+  text-decoration: none;
+}
+.wege .leise {
+  color: #c4c4c4;
+}
+@media (hover: hover) {
+  .post:hover,
+  .wege a:hover,
+  .liste .name:hover,
+  #dock a:not([aria-current]):hover,
+  .knoepfe > *:hover {
+    color: var(--licht);
+  }
+}
+@media (max-width: 899px) {
+  html:not(.gl) .liste li {
+    display: block;
+    padding: 12px 0;
+  }
+  .liste li > span {
+    margin-right: 10px;
+  }
+}
+
+/* ---------- mit WebGL: Text liegt auf Glas, das der Shader zeichnet ---------- */
+.gl {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+.gl::-webkit-scrollbar {
+  display: none;
+}
+.gl body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.gl #welt,
+.gl #mass {
+  display: block;
+}
+.gl main {
+  position: relative;
+  z-index: 1;
+}
+.gl section {
+  height: 100lvh;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  display: block;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.gl section img,
+.gl section canvas,
+.gl .gross,
+.gl .werkzeuge {
+  display: none;
+}
+.gl .inhalt {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.gl .fuer-alle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.gl .fuer-alle + * {
+  margin-top: 0;
+}
+.gl .tafel {
+  position: absolute;
+  left: 28px;
+  bottom: 96px;
+  width: 560px;
+  max-width: none;
+  padding: 22px 26px 22px;
+  text-shadow: 0 1px 10px #0009;
+  color: #f3f3f3;
+  font-size: 16.5px;
+  line-height: 1.4;
+}
+.gl .tafel > * + * {
+  margin-top: 0.6em;
+}
+.gl .tafel a,
+.gl .tafel button {
+  pointer-events: auto;
+}
+.gl .tafel h1,
+.gl .tafel h2 {
+  font-size: 34px;
+  color: #fff;
+}
+.gl .tafel p {
+  text-wrap: pretty;
+}
+.gl .kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  width: auto;
+  max-width: calc(100vw - 56px);
+  padding: 20px 22px 20px 28px;
+}
+.gl .kopf > *,
+.gl .streif > * {
+  margin-top: 0 !important;
+}
+.gl .kopf h1 {
+  font-size: 40px;
+  margin-bottom: 4px;
+}
+.gl .kopf .taten {
+  flex-wrap: nowrap;
+}
+.gl .tafel.weit {
+  width: min(1180px, calc(100vw - 56px));
+  left: 50%;
+  translate: -50% 0;
+  padding: 10px 28px;
+}
+.gl .tafel.breit {
+  width: 750px;
+}
+.gl .weg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  gap: 14px 28px;
+  font-size: 15.5px;
+}
+.gl .weg li {
+  margin: 0;
+}
+.gl .streif {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  width: auto;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 16px 28px;
+}
+.gl .streif h2 {
+  font-size: 26px;
+}
+.gl .ende {
+  width: auto;
+  padding: 22px 30px 16px;
+}
+.gl .ende h2 {
+  font-size: 26px;
+}
+.gl .post {
+  font-size: 42px;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.gl .tafel.ende > * + * {
+  margin-top: 2px;
+}
+.gl #leiste {
+  position: fixed;
+  z-index: 5;
+  right: 28px;
+  top: 22px;
+}
+.gl #werte {
+  position: fixed;
+  left: 28px;
+  bottom: 36px;
+  font-size: 12.5px;
+  color: #ffffffc4;
+  white-space: pre;
+  text-shadow:
+    0 0 6px #000,
+    0 0 2px #000;
+  pointer-events: none;
+}
+.gl .knoepfe {
+  padding: 5px;
+}
+.gl .knoepfe [aria-pressed='true'],
+.gl .knoepfe [aria-expanded='true'] {
+  background: var(--licht);
+  color: #0a0a0a;
+}
+.gl #dock {
+  position: fixed;
+  z-index: 4;
+  top: auto;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  background: none;
+  padding: 6px;
+  overflow: visible;
+  gap: 2px;
+}
+.gl #dock a {
+  padding: 0 17px;
+  height: 44px;
+  color: #ffffffe0;
+}
+.gl #dock a[aria-current] {
+  color: #0a0a0a;
+}
+.gl #etikett {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  visibility: hidden;
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  color: #fff;
+  padding: 12px 20px;
+  white-space: nowrap;
+  will-change: transform;
+}
+#etikett b {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+#etikett i {
+  font-style: normal;
+  font-size: 14px;
+  color: #ffffffd0;
+}
+.gl.code #etikett {
+  cursor: default;
+}
+.gl.code #etikett b {
+  font:
+    600 15px Mono,
+    monospace;
+  letter-spacing: 0;
+}
+.gl.code #etikett i {
+  font-family: Mono, monospace;
+}
+.gl.ueber {
+  cursor: grab;
+}
+.gl.greift,
+.gl.greift * {
+  cursor: grabbing !important;
+}
+aside {
+  position: fixed;
+  z-index: 4;
+  right: 28px;
+  text-shadow: 0 1px 6px #000a;
+}
+#quelltext {
+  top: 92px;
+  bottom: 96px;
+  width: clamp(440px, calc(100vw - 990px), 640px);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 8px 14px 20px;
+}
+#quelltext p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 16px;
+  font-size: 14px;
+  color: #ffffffc4;
+}
+#quelltext b {
+  color: #fff;
+  font-weight: 600;
+}
+#quelltext pre {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff55 transparent;
+}
+.z {
+  display: block;
+  padding-left: 3.4em;
+  text-indent: -3.4em;
+}
+.z i {
+  display: inline-block;
+  width: 2.6em;
+  margin-right: 0.8em;
+  text-indent: 0;
+  text-align: right;
+  font-style: normal;
+  color: #ffffff80;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#regler {
+  top: 92px;
+  width: 340px;
+  padding: 20px 22px 22px;
+}
+#regler label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-weight: 700;
+}
+#regler label + label {
+  margin-top: 10px;
+}
+#regler output {
+  font-size: 14px;
+  color: #ffffffd8;
+  font-weight: 500;
+}
+#regler .taten {
+  margin-top: 16px;
+}
+#regler .knopf {
+  padding: 0 16px;
+  font-size: 15px;
+  min-height: 44px;
+}
+input[type='range'] {
+  --voll: 0.5;
+  appearance: none;
+  -webkit-appearance: none;
+  grid-column: 1/-1;
+  width: 100%;
+  height: 36px;
+  background: linear-gradient(90deg, var(--licht) calc(var(--voll) * 100%), #ffffff38 0) center/100% 6px no-repeat;
+  border-radius: 9px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 16%, #ffffffd8 30%, #ffffff9a 70%, #fff);
+  box-shadow: 0 2px 8px #0009;
+}
+input[type='range']::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px #0009;
+}
+#konsole {
+  top: 92px;
+  width: 480px;
+  height: min(420px, 52svh);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#konsole .ausgabe {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff55 transparent;
+  overscroll-behavior: contain;
+}
+#konsole .eingabe {
+  color: var(--licht);
+  margin-top: 8px;
+}
+#konsole .fehler {
+  color: #ffd0b8;
+}
+#konsole form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #ffffff30;
+  margin-top: 8px;
+  padding-top: 6px;
+}
+#konsole label {
+  color: var(--licht);
+  font-weight: 700;
+}
+#konsole input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  caret-color: var(--licht);
+}
+@media (max-width: 1240px) and (min-width: 700px) {
+  .gl #werte {
+    bottom: auto;
+    top: 36px;
+  }
+  .gl .knoepfe .lang {
+    display: none;
+  }
+}
+@media (max-width: 1100px) and (min-width: 700px) {
+  .liste li {
+    grid-template-columns: 11em 1fr 5em;
+  }
+  .liste .stapel {
+    grid-column: 2;
+  }
+  .gl .tafel.breit {
+    width: min(750px, calc(100vw - 56px));
+  }
+  #quelltext {
+    width: 46vw;
+    min-width: 0;
+  }
+  .gl .kopf {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}
+@media (max-height: 820px) and (min-width: 700px) {
+  .gl .tafel {
+    font-size: 15px;
+    padding: 16px 22px;
+  }
+  .gl .tafel h2 {
+    font-size: 28px;
+  }
+  .liste a {
+    min-height: 36px;
+  }
+  .gl .tafel.weit {
+    padding: 6px 24px;
+  }
+}
+@media (max-width: 699px) {
+  html {
+    font-size: 16px;
+  }
+  .gl .tafel,
+  .gl .tafel.breit,
+  .gl .tafel.weit,
+  .gl .ende {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    translate: none;
+    bottom: 76px;
+    padding: 14px 17px 14px;
+    font-size: 14.5px;
+    line-height: 1.34;
+  }
+  .gl .tafel > * + * {
+    margin-top: 0.5em;
+  }
+  .gl .tafel h1,
+  .gl .tafel h2 {
+    font-size: 25px;
+  }
+  .gl .kopf h1 {
+    font-size: 30px;
+  }
+  .gl .kopf {
+    display: block;
+    max-width: none;
+  }
+  .gl .kopf .taten {
+    margin-top: 12px !important;
+  }
+  .gl .kopf .knopf {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .gl .tafel .stapel {
+    font-size: 12.5px;
+  }
+  .gl .tafel .klein,
+  .kopfzeile {
+    font-size: 12.5px;
+  }
+  .gl .zahlen {
+    gap: 0 1em;
+  }
+  .gl .tafel.weit {
+    padding: 4px 17px;
+  }
+  .gl .liste li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 10px;
+    padding: 6px 0 7px;
+  }
+  .gl .liste li > span {
+    margin: 0;
+  }
+  .gl .liste li > span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .gl .liste .stapel {
+    grid-row: 3;
+    grid-column: 1/-1;
+  }
+  .gl .liste a {
+    min-height: 28px;
+  }
+  .gl .liste .name {
+    font-size: 16.5px;
+  }
+  .gl .liste .stand {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+    font-size: 14px;
+  }
+  .gl .weg {
+    display: block;
+    font-size: 14px;
+  }
+  .gl .weg li + li {
+    margin-top: 0.5em;
+  }
+  .gl .streif {
+    display: block;
+    white-space: normal;
+    padding: 12px 17px;
+  }
+  .gl .streif h2 {
+    display: none;
+  }
+  .gl .post {
+    font-size: min(7.7vw, 32px);
+  }
+  .gl .wege a {
+    padding: 8px 0;
+  }
+  .gl #leiste {
+    right: 10px;
+    top: calc(8px + env(safe-area-inset-top));
+  }
+  .gl #werte {
+    left: 14px;
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    font-size: 10.5px;
+    line-height: 1.3;
+    white-space: pre;
+  }
+  .gl .knoepfe {
+    padding: 3px;
+    gap: 0;
+  }
+  .gl .knoepfe > * {
+    padding: 0;
+    width: 43px;
+    min-width: 0;
+  }
+  .gl .knoepfe .lang {
+    display: none;
+  }
+  .gl #dock {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 4px;
+    gap: 0;
+    width: calc(100vw - 24px);
+    justify-content: space-between;
+  }
+  .gl #dock a {
+    padding: 0 9px;
+    height: 46px;
+    font-size: 13.5px;
+    letter-spacing: -0.01em;
+  }
+  .gl #etikett {
+    padding: 9px 15px;
+  }
+  #etikett b {
+    font-size: 16px;
+  }
+  #etikett i {
+    font-size: 13px;
+  }
+  aside {
+    left: 12px;
+    right: 12px;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  #quelltext {
+    top: auto;
+    bottom: 76px;
+    height: 44svh;
+    padding: 14px 6px 10px 14px;
+  }
+  #quelltext pre {
+    font-size: 12px;
+  }
+  #regler {
+    top: auto;
+    bottom: 76px;
+    padding: 14px 18px 16px;
+  }
+  #regler label + label {
+    margin-top: 4px;
+  }
+  #konsole {
+    top: calc(66px + env(safe-area-inset-top));
+    height: min(330px, 44svh);
+    font-size: 13px;
+    padding: 12px 16px 8px;
+  }
+}
+
+/* ---------- solange die Shader übersetzt werden: Name, Knöpfe und Leiste sind schon da ---------- */
+.gl:not(.da) #welt {
+  visibility: hidden;
+}
+.gl:not(.da) #start .inhalt {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.gl:not(.da) .gross {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7svh;
+  text-align: center;
+  font-size: min(31vw, 44svh);
+  line-height: 0.76;
+  color: #d9532d;
+}
+.gl:not(.da) :is(#dock, .knoepfe, #start .tafel) {
+  background: #0c0a0ae6;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px #ffffff52;
+}
+.gl:not(.da) #start .tafel {
+  border-radius: 26px;
+}
+.gl:not(.da) #dock a:first-child {
+  background: #f0f0f0;
+  color: #0a0a0a;
+}
+br.h {
+  display: none;
+}
+@media (max-width: 699px) {
+  .gl br.h {
+    display: inline;
+  }
+  .gl:not(.da) .gross {
+    top: 70px;
+    font-size: min(37vw, 23svh);
+  }
+}
+html:not(.gl) section {
+  scroll-margin-top: 56px;
+}
+html:not(.gl) .gross {
+  font-size: min(27vw, 34svh);
+}
+@media (max-width: 899px) {
+  html:not(.gl) .liste .name {
+    display: block;
+  }
+}
+@media (min-width: 700px) {
+  .gl .streif p {
+    text-wrap: nowrap !important;
+  }
+}
+/* kurze Handys und Safari mit eingeblendeten Leisten */
+@media (max-width: 699px) and (max-height: 760px) {
+  .gl .tafel,
+  .gl .tafel.breit,
+  .gl .tafel.weit,
+  .gl .ende {
+    font-size: 13.5px;
+    line-height: 1.3;
+    padding-block: 11px;
+  }
+  .gl .tafel h2 {
+    font-size: 22px;
+  }
+  .gl .tafel.weit {
+    padding-block: 3px;
+  }
+  .gl .liste li {
+    padding: 3px 0 4px;
+  }
+  .gl .liste a {
+    min-height: 24px;
+  }
+  .gl .liste li > span:nth-child(2) {
+    font-size: 13px;
+  }
+  .gl .tafel .stapel {
+    font-size: 11.5px;
+  }
+  .gl .weg {
+    font-size: 13px;
+  }
+  .gl .zahlen {
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- Zahlenraten ---------- */
+.raten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 14px;
+}
+.raten label {
+  font-weight: 700;
+}
+.raten input {
+  width: 76px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: #ffffff24;
+  color: #fff;
+  font:
+    600 16px Mono,
+    monospace;
+}
+.raten input::-webkit-inner-spin-button {
+  display: none;
+}
+.raten .knopf {
+  padding-inline: 16px;
+}
+.raten output {
+  flex-basis: 100%;
+  min-height: 1.4em;
+}

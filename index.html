@@ -1,359 +1,211 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tim Kolesnikov, skyo.dev</title>
-  <meta name="description" content="Portfolio of Tim Kolesnikov (skyo.dev): self-taught developer from Kötz near Günzburg, working at ADMIN INTELLIGENCE in Ulm. A night walk through an underground city, one place per chapter, rendered by a hand-written WebGL engine in vanilla HTML, CSS and JavaScript, no libraries.">
-  <meta name="theme-color" content="#15111e">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2315111e'/><path d='M0 13 L5 6 L8 9 L11 4 L16 13 Z' fill='%23943adf'/><rect x='3' y='3' width='1' height='1' fill='%230dffeb'/><rect x='12' y='2' width='1' height='1' fill='%230dffeb'/></svg>">
-
-  <!-- Fonts: self-hosted (no external requests) -->
-  <link rel="preload" href="fonts/pixelify-sans-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-
-  <link rel="stylesheet" href="styles/main.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-en="Tim Kolesnikov · Web developer · skyo.dev">Tim Kolesnikov · Webentwickler · skyo.dev</title>
+<meta name="description" content="Tim Kolesnikov, Webentwicklung bei ADMIN INTELLIGENCE in Ulm. Projekte in TypeScript, Rust, C# und GLSL, mit Quellcode.">
+<meta name="theme-color" content="#0a0a0a"><link rel="canonical" href="https://www.skyo.dev/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff6a3d'/%3E%3Ccircle cx='11' cy='10' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<script type="application/ld+json" id="person">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Tim Kolesnikov",
+  "jobTitle": "Webentwickler",
+  "url": "https://www.skyo.dev/",
+  "email": "mailto:application@skyo.dev",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "ADMIN INTELLIGENCE",
+    "url": "https://www.admin-intelligence.de"
+  },
+  "workLocation": {
+    "@type": "Place",
+    "name": "Ulm"
+  },
+  "homeLocation": {
+    "@type": "Place",
+    "name": "Kötz bei Günzburg"
+  },
+  "knowsAbout": [
+    "JavaScript",
+    "TypeScript",
+    "WebGL",
+    "GLSL",
+    "C#",
+    "Rust",
+    "Python",
+    "SEO"
+  ],
+  "sameAs": [
+    "https://github.com/dev-KTim",
+    "https://www.tiktok.com/@i6tim"
+  ]
+}
+</script>
+<link rel="preload" href="schrift/inter.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="stil.css">
 </head>
-
 <body>
-  <!-- One canvas renders the whole 3D story, with a hand-written bloom pass.
-       A night walk through the city: tunnel (brain mural) -> basement (server rack)
-       -> wall of fame (one model per project) -> hall of tags -> metro line -> rooftop -->
-  <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="scene-vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
+<canvas id="welt" aria-hidden="true"></canvas><div id="mass" aria-hidden="true"></div>
+<a class="sprung" href="#projekte" data-en="Skip to all projects">Direkt zu allen Projekten</a>
 
-  <!-- Spray-paint edge filter for headlines and tags -->
-  <svg class="defs" aria-hidden="true" focusable="false">
-    <filter id="spray" x="-10%" y="-20%" width="120%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <filter id="rough" x="-10%" y="-20%" width="120%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="3" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>
-
-  <!-- Clickable neuron labels, projected from brain space each frame -->
-  <nav id="node-labels" aria-label="Repositories in the brain" hidden></nav>
-
-  <!-- ======================================================================
-       STUDIO INTRO (first visit per session), 90s cartridge-splash style:
-       a comet flies across, the studio logo stamps in, "presents" fades up.
-
-       >>> EDIT HERE: your studio name and tagline. <<<
-       data-studio  = the big logo text  (keep it short, 1 to 2 words)
-       data-tagline = the small line under it
-       ====================================================================== -->
-  <div id="boot" aria-hidden="true" data-studio="skyo studios" data-tagline="presents">
-    <div class="splash">
-      <span class="comet" aria-hidden="true"></span>
-      <div class="splash-logo" id="splash-logo"></div>
-      <div class="splash-tag" id="splash-tag"></div>
-    </div>
-    <pre id="boot-text"></pre>
-    <span class="splash-skip">click to skip</span>
+<header id="leiste">
+  <p id="werte" class="mono" aria-hidden="true"></p>
+  <div class="knoepfe" data-glas="99 .75 .60">
+    <button type="button" id="k-code" class="nur-gl" aria-pressed="false"><span class="mono">&lt;/&gt;</span><span class="lang" data-en="Code view">Code-Ansicht</span></button>
+    <button type="button" id="k-regler" class="nur-gl" aria-expanded="false" aria-controls="regler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9 M19 8h1 M4 16h1 M11 16h9"/><circle cx="16" cy="8" r="2.600"/><circle cx="8" cy="16" r="2.600"/></svg><span class="lang" data-en="Shader">Regler</span></button>
+    <button type="button" id="k-konsole" class="nur-gl" aria-expanded="false" aria-controls="konsole" title="/"><span class="mono">&gt;_</span><span class="lang" data-en="Console">Konsole</span></button>
+    <button type="button" id="k-sprache" lang="en" aria-label="Switch to English">EN</button>
+    <a href="https://github.com/dev-KTim" rel="noopener" aria-label="GitHub dev-KTim"><svg viewBox="0 0 24 24" class="voll" aria-hidden="true"><path d="M12 2.200a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.460-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.900 1.530 2.350 1.090 2.920.830.090-.650.350-1.090.640-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.600 9.600 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.750c0 .270.180.580.690.480A10 10 0 0 0 12 2.200z"/></svg><span class="lang">GitHub</span></a>
   </div>
+</header>
 
-  <div class="scroll-progress" aria-hidden="true"></div>
-  <a class="skip-link" href="#main">Skip to content</a>
+<nav id="dock" data-glas="99 .75 .62" aria-label="Abschnitte">
+  <a href="#start" data-raum="start">Start</a>
+  <a href="#jetzt" data-raum="jetzt" data-en="Now">Jetzt</a>
+  <a href="#projekte" data-raum="projekte" data-en="Projects">Projekte</a>
+  <a href="#toolbox" data-raum="toolbox">Toolbox</a>
+  <a href="#weg" data-raum="weg" data-en="Path">Weg</a>
+  <a href="#kontakt" data-raum="kontakt" data-en="Contact">Kontakt</a>
+</nav>
+<button id="etikett" data-glas="99 .85 .70" type="button" tabindex="-1"><b></b><i></i></button>
 
-  <!-- Nav -->
-  <header class="nav" id="nav">
-    <a class="nav-logo" href="#hero">skyo.dev<span class="caret">_</span></a>
-    <nav class="nav-links" aria-label="Sections">
-      <a href="#now">now</a>
-      <a href="#projects">projects</a>
-      <a href="#skills">toolbox</a>
-      <a href="#path">path</a>
-      <a href="#contact">contact</a>
-    </nav>
-    <a class="nav-github" href="https://github.com/dev-KTim" target="_blank" rel="noopener">GitHub</a>
-    <button class="nav-burger" id="nav-burger" aria-expanded="false" aria-controls="menu" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </header>
-
-  <!-- Mobile menu -->
-  <nav class="menu" id="menu" aria-label="Menu">
-    <a href="#now">now</a>
-    <a href="#projects">projects</a>
-    <a href="#skills">toolbox</a>
-    <a href="#path">path</a>
-    <a href="#contact">contact</a>
-    <a href="https://github.com/dev-KTim" target="_blank" rel="noopener">github</a>
-  </nav>
-
-  <main id="main">
-
-    <!-- ================= HERO (pinned, 2 screens) ================= -->
-    <section class="chapter chapter-hero place-tunnel" id="hero" data-chapter="hero" style="--len: 2">
-      <div class="stage">
-        <div class="place-sign" aria-hidden="true"><span>tunnel entrance</span></div>
-        <div class="hero-inner" id="hero-inner">
-          <p class="prompt"><span class="prompt-cmd">./introduce --me</span></p>
-          <h1 class="hero-name spray" id="hero-name">
-            <span class="word">TIM</span>
-            <span class="word">KOLESNIKOV</span>
-          </h1>
-          <p class="hero-typed"><span id="typed"></span><span class="caret-block" aria-hidden="true"></span></p>
-          <div class="hero-cta">
-            <a class="btn btn-solid" data-magnetic href="#projects">view projects</a>
-            <a class="btn" data-magnetic href="#contact">contact me</a>
-          </div>
-        </div>
-        <p class="hero-hint" id="hero-hint" aria-hidden="true">the piece on the wall: every neuron is a repository. click one.</p>
-      </div>
-    </section>
-
-    <!-- ================= NOW (pinned, 2 screens) ================= -->
-    <section class="chapter place-basement" id="now" data-chapter="now" style="--len: 2.2">
-      <div class="stage">
-        <div class="place-sign" aria-hidden="true"><span>basement, server room</span></div>
-        <div class="split">
-          <div class="split-copy" data-stagger>
-            <h2 class="split-title spray"><span class="line">Days in a server room.</span><span class="line">Nights in WebGL.</span></h2>
-            <p class="lede">Since January 2026 I work at <a href="https://www.admin-intelligence.de" target="_blank" rel="noopener">ADMIN INTELLIGENCE</a> in Ulm, a company that runs Linux servers and open-source infrastructure for businesses. I build and maintain the company website: web components, SEO, structured data, team and job pages.</p>
-            <p class="lede">Before that I taught myself everything on this page from Kötz near Günzburg, Bavaria. Everything here is still hand-written: the particle engine, the models, the bloom, the scroll choreography. No frameworks, no libraries.</p>
-            <dl class="facts">
-              <div><dt>Role</dt><dd>Web development at ADMIN INTELLIGENCE</dd></div>
-              <div><dt>Where</dt><dd>Ulm and Kötz, Bavaria</dd></div>
-              <div><dt>Side project</dt><dd>ki-videos, an AI short-video pipeline</dd></div>
-            </dl>
-          </div>
-          <div class="split-stage" id="now-stage" aria-hidden="true">
-            <div class="stage-frame">
-              <span class="stage-corner tl"></span><span class="stage-corner tr"></span>
-              <span class="stage-corner bl"></span><span class="stage-corner br"></span>
-              <span class="stage-readout"><span id="now-readout">rack01.ulm</span><span id="now-readout-2">all systems nominal</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PROJECTS (pinned, horizontal pan) ================= -->
-    <section class="chapter chapter-projects place-wall" id="projects" data-chapter="projects" style="--len: 7.5">
-      <div class="stage">
-        <div class="place-sign" aria-hidden="true"><span>wall of fame</span></div>
-        <header class="proj-head">
-          <h2 class="spray">Things I've built</h2>
-          <p class="sec-sub">Walk along the wall. Each piece rebuilds itself from the same pool of particles.</p>
-        </header>
-
-        <!-- The fixed canvas renders the active model inside this frame -->
-        <div class="proj-stage" id="proj-stage" aria-hidden="true">
-          <div class="stage-frame">
-            <span class="stage-corner tl"></span><span class="stage-corner tr"></span>
-            <span class="stage-corner bl"></span><span class="stage-corner br"></span>
-            <span class="stage-readout"><span id="stage-title">ki-videos</span><span id="stage-tech">TypeScript, Remotion, Three.js</span></span>
-          </div>
-        </div>
-
-        <div class="track-clip">
-          <div class="track" id="track">
-
-            <article class="proj-card" id="p-kivideos" data-model="phone"
-                     data-title="ki-videos" data-tech="TypeScript, Remotion, Three.js">
-              <p class="proj-meta">flagship, in progress, private repo</p>
-              <h3>ki-videos</h3>
-              <p>A pipeline that turns a script into a finished 9:16 video: Remotion and Three.js render 3D scenes, Gemini speaks the voiceover and returns word timings, a deterministic effects library adds 24 visual effects and a sound database, and a QA step checks loudness, black frames and format before Playwright posts it to TikTok, Shorts and Reels.</p>
-              <ul class="chips proj-chips">
-                <li>TypeScript</li><li>Remotion</li><li>Three.js</li><li>Python</li><li>Playwright</li>
-              </ul>
-              <span class="proj-private"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private for now. Ask me for a walkthrough.</span>
-            </article>
-
-            <article class="proj-card" id="p-portfolio" data-model="peaks"
-                     data-title="skyo.dev-portfolio" data-tech="HTML, CSS, JavaScript, WebGL">
-              <p class="proj-meta">this site, version 4</p>
-              <h3>skyo.dev</h3>
-              <p>Everything you are looking at. One WebGL particle pool that morphs between a brain, a server rack, six project models, a metro map and a rooftop skyline, with a hand-written bloom pass and scroll-pinned chapters. No libraries, no build step.</p>
-              <ul class="chips proj-chips">
-                <li>HTML</li><li>CSS</li><li>JavaScript</li><li>WebGL</li><li>GLSL</li>
-              </ul>
-              <a class="proj-link" href="https://github.com/dev-KTim/skyo.dev-portfolio-" target="_blank" rel="noopener">view source</a>
-            </article>
-
-            <article class="proj-card" id="p-aegiscrypt" data-model="lock"
-                     data-title="AegisCrypt.FileEncryptor" data-tech="C#, WPF, .NET">
-              <p class="proj-meta">biggest C# project</p>
-              <h3>AegisCrypt</h3>
-              <p>A WPF desktop tool for encrypting and decrypting files, with a clean dark UI and drag-and-drop. The project where I learned MVVM, async file IO and how much work a real desktop app is.</p>
-              <img class="shot" src="imgs/Aegis-Crypt.png" alt="Screenshot of the AegisCrypt file encryptor window" loading="lazy" width="599" height="404">
-              <ul class="chips proj-chips">
-                <li>C#</li><li>WPF</li><li>.NET</li>
-              </ul>
-              <a class="proj-link" href="https://github.com/dev-KTim/AegisCrypt.FileEncryptor" target="_blank" rel="noopener">view source</a>
-            </article>
-
-            <article class="proj-card" id="p-cweather" data-model="cloud"
-                     data-title="C-weather" data-tech="C#, WPF, REST">
-              <p class="proj-meta">first contact with a real API</p>
-              <h3>C-weather</h3>
-              <p>My first WPF program that talks to a live weather API. Small, but it taught me HTTP requests, JSON deserialization and async in C#.</p>
-              <ul class="chips proj-chips">
-                <li>C#</li><li>WPF</li><li>REST</li><li>JSON</li>
-              </ul>
-              <a class="proj-link" href="https://github.com/dev-KTim/C-weather" target="_blank" rel="noopener">view source</a>
-            </article>
-
-            <article class="proj-card" id="p-numberguesser" data-model="die"
-                     data-title="Number-Guesser-cs" data-tech="C#, console">
-              <p class="proj-meta">small game, big lessons</p>
-              <h3>Number-Guesser</h3>
-              <p>A console game in C#: guess the number, get hints, keep score. Loops, input validation and the first time my code did what I wanted on the first run.</p>
-              <img class="shot" src="imgs/numberguesser-cs.png" alt="Screenshot of the Number Guesser console game" loading="lazy" width="586" height="324">
-              <ul class="chips proj-chips">
-                <li>C#</li><li>console</li>
-              </ul>
-              <a class="proj-link" href="https://github.com/dev-KTim/Number-Guesser-cs" target="_blank" rel="noopener">view source</a>
-            </article>
-
-            <article class="proj-card" id="p-youtubecopy" data-model="play"
-                     data-title="YouTube-Copy" data-tech="HTML, CSS">
-              <p class="proj-meta">where it all started</p>
-              <h3>YouTube-Copy</h3>
-              <p>My first HTML and CSS project ever: a static rebuild of the YouTube start page. Basic, but what I learned there is the foundation of this site.</p>
-              <ul class="chips proj-chips">
-                <li>HTML</li><li>CSS</li>
-              </ul>
-              <a class="proj-link" href="https://github.com/dev-KTim/YouTube-Copy" target="_blank" rel="noopener">view source</a>
-            </article>
-
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TOOLBOX (pinned, 1.6 screens) ================= -->
-    <section class="chapter place-hall" id="skills" data-chapter="skills" style="--len: 2.8">
-      <div class="stage stage-center">
-        <div class="place-sign" aria-hidden="true"><span>hall of tags</span></div>
-        <h2 class="center-title spray">Toolbox</h2>
-        <p class="sec-sub">Every tool I use, sprayed on the wall as you scroll. Press and hold to add your own.</p>
-        <div class="tagwall-wrap">
-          <canvas id="tagwall" aria-label="Skills: JavaScript, TypeScript, HTML, CSS, WebGL, GLSL, Three.js, Remotion, Node.js, Python, Playwright, C#, .NET, WPF, Git, Linux, SEO, Blender"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= PATH ================= -->
-    <section class="section place-metro" id="path" data-chapter="path">
-      <div class="place-sign" aria-hidden="true" data-reveal><span>line 1, all stops</span></div>
-      <header class="sec-head" data-reveal>
-        <h2 class="spray">Stops so far</h2>
-      </header>
-
-      <div class="timeline">
-        <div class="tl-line" aria-hidden="true"></div>
-
-        <div class="tl-item">
-          <span class="tl-node" aria-hidden="true"></span>
-          <div class="tl-card" data-reveal>
-            <h3>Reading other people's code</h3>
-            <p>It started with downloading tools from GitHub and opening the source to understand how software works behind the scenes.</p>
-          </div>
-        </div>
-
-        <div class="tl-item">
-          <span class="tl-node" aria-hidden="true"></span>
-          <div class="tl-card" data-reveal>
-            <h3>Python, then HTML and CSS</h3>
-            <p>First scripts in Python to see if I liked it. I did. Then the web: the YouTube rebuild and the first version of this site.</p>
-          </div>
-        </div>
-
-        <div class="tl-item">
-          <span class="tl-node" aria-hidden="true"></span>
-          <div class="tl-card" data-reveal>
-            <h3>C#, .NET and WPF</h3>
-            <p>Desktop applications with real UI: C-weather talked to an API, AegisCrypt became the biggest thing I had built. Cleaner code, debugging on my own.</p>
-          </div>
-        </div>
-
-        <div class="tl-item">
-          <span class="tl-node" aria-hidden="true"></span>
-          <div class="tl-card" data-reveal>
-            <h3>ADMIN INTELLIGENCE, Ulm</h3>
-            <p>January 2026: first job in IT. Web components, SEO and structured data for the company site of a Linux systems house. Learning what production means.</p>
-          </div>
-        </div>
-
-        <div class="tl-item">
-          <span class="tl-node" aria-hidden="true"></span>
-          <div class="tl-card" data-reveal>
-            <h3>ki-videos</h3>
-            <p>November 2026: an end-to-end video pipeline in TypeScript with Remotion, Three.js and Python. The most code I have ever written for one idea.</p>
-          </div>
-        </div>
-
-        <div class="tl-item">
-          <span class="tl-node" aria-hidden="true"></span>
-          <div class="tl-card" data-reveal>
-            <h3>Next</h3>
-            <p>Deeper into 3D on the web and into shaders. If you are building something in that direction, I would like to hear about it.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CONTACT ================= -->
-    <section class="section place-rooftop" id="contact" data-chapter="contact">
-      <div class="place-sign" aria-hidden="true" data-reveal><span>rooftop</span></div>
-      <header class="sec-head" data-reveal>
-        <h2 class="spray">Let's talk</h2>
-      </header>
-
-      <p class="contact-lede" data-reveal>Projects, collaborations or just a question about how this site works.</p>
-
-      <a class="email-link" data-scramble data-reveal href="mailto:application@skyo.dev">application@skyo.dev</a>
-
-      <div class="contact-row" data-reveal>
-        <a class="github-card" data-tilt data-tilt-max="10" href="https://github.com/dev-KTim" target="_blank" rel="noopener">
-          <img src="icons/githubicon.png" alt="" width="28" height="28">
-          <span>github.com/dev-KTim</span>
-        </a>
-      </div>
-
-      <p class="build-line" data-reveal>Made with vanilla HTML, CSS and JavaScript. No frameworks, no libraries, no cookies, no tracking, no external requests.</p>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="wrap">
-      <div>© <span id="year"></span> Tim Kolesnikov</div>
-      <nav>
-        <a href="/impressum.html">Impressum</a>
-        <a href="/privacy-policy.html">Datenschutzerklärung</a>
-      </nav>
-    </div>
-  </footer>
-
-  <!-- Terminal HUD: one fixed prompt that follows the chapters -->
-  <div class="hud" id="hud" aria-hidden="true">
-    <span class="hud-prompt">tim@skyo:~/<span id="hud-path">hero</span>$</span>
-    <span class="hud-bar"><i id="hud-fill"></i></span>
+<main>
+<section id="start" aria-label="Start"><div class="inhalt">
+  <p class="gross" aria-hidden="true">SK<br class="h">YO<br>.DEV</p>
+  <div class="tafel kopf" data-karte data-glas="26 .85 .70">
+    <div><h1>Tim Kolesnikov</h1>
+    <p data-en="Web developer at <b>ADMIN INTELLIGENCE</b> in Ulm. Self-taught.">Webentwickler bei <b>ADMIN INTELLIGENCE</b> in Ulm. Selbst beigebracht.</p></div>
+    <p class="taten"><a class="knopf voll" href="#projekte" data-raum="projekte" data-en="Projects">Projekte</a><a class="knopf" href="#kontakt" data-raum="kontakt" data-en="Contact">Kontakt</a><a class="knopf" href="https://github.com/dev-KTim" rel="noopener">GitHub</a></p>
   </div>
+</div></section>
 
-  <!-- Privacy banner -->
-  <div id="privacy-banner" role="region" aria-label="Datenschutzhinweis" hidden>
-    <div class="wrap">
-      <span>
-        <strong>Datenschutzhinweis:</strong> Diese Website setzt <u>keine Cookies</u>, verwendet <u>kein Tracking</u> und speichert <u>keine personenbezogenen Daten</u>.
-        Schriftarten und alle Inhalte werden lokal geladen. <a href="/privacy-policy.html">Mehr</a>.
-      </span>
-      <button id="privacy-banner-ok">Okay</button>
-    </div>
+<section id="jetzt" aria-label="Jetzt"><div class="inhalt">
+  <div class="tafel" data-karte data-glas="26 .85 .74">
+    <h2 data-en="By day at work.<br>By night in shaders.">Tagsüber im Job.<br>Nachts im Shader.</h2>
+    <p data-en="Since January 2026 I have been a web developer at <a href=&quot;https://www.admin-intelligence.de&quot; rel=&quot;noopener&quot;>ADMIN INTELLIGENCE</a> in Ulm. The company runs Linux servers and open source for businesses. I build and maintain its website: web components, SEO, structured data, team and job pages.">Seit Januar 2026 bin ich Webentwickler bei <a href="https://www.admin-intelligence.de" rel="noopener">ADMIN INTELLIGENCE</a> in Ulm. Die Firma betreibt Linux-Server und Open Source für Unternehmen. Ich baue und pflege die Website: Web Components, SEO, strukturierte Daten, Team- und Stellenseiten.</p>
+    <dl><div><dt data-en="Based in">Wohnort</dt><dd data-en="Kötz near Günzburg, Bavaria">Kötz bei Günzburg</dd></div><div><dt data-en="After hours">Nach Feierabend</dt><dd><a href="#ki-videos" data-raum="ki-videos">ki-videos</a></dd></div></dl>
+    <p class="klein nur-gl" data-en="On the panel: this page's own structured data. Google reads the same thing.">Auf der Tafel: die strukturierten Daten dieser Seite. Google liest dasselbe.</p>
   </div>
+</div></section>
 
-  <script src="Javascript/math3d.js" defer></script>
-  <script src="Javascript/engine.js" defer></script>
-  <script src="Javascript/scenes.js" defer></script>
-  <script src="Javascript/director.js" defer></script>
-  <script src="Javascript/ui.js" defer></script>
-  <script src="Javascript/main.js" defer></script>
-</body>
-</html>
+<section id="projekte" aria-label="Projekte"><div class="inhalt">
+  <div class="tafel weit" data-karte data-glas="26 .9 .78">
+    <h2 class="fuer-alle" data-en="All projects">Alle Projekte</h2>
+    <ol class="liste">
+      <li><a class="name" href="#ki-videos" data-raum="ki-videos">ki-videos</a><span data-en="Script in, finished vertical video out">Skript rein, fertiges Hochkant-Video raus</span><span class="stapel">TypeScript, Remotion, Three.js, Python</span><span class="stand" data-en="private">privat</span></li>
+      <li><a class="name" href="#leitstand" data-raum="leitstand">Leitstand</a><span data-en="One interface for many coding agents">Eine Oberfläche für viele Coding-Agenten</span><span class="stapel">Node.js, JavaScript, SSE</span><span class="stand" data-en="private">privat</span></li>
+      <li><a class="name" href="#ritter" data-raum="ritter">Ritter von Lindenhain</a><span data-en="Action adventure without a ready-made engine">Action-Adventure ohne fertige Engine</span><span class="stapel">Rust, macroquad, Python</span><span class="stand" data-en="private">privat</span></li>
+      <li><a class="name" href="#seite" data-raum="seite" data-en="This site">Diese Seite</a><span data-en="Hand-written glass shader, no build step">Glas-Shader von Hand, kein Build</span><span class="stapel">WebGL, GLSL, JavaScript</span><span class="stand"><a href="https://github.com/dev-KTim/skyo.dev-portfolio-" rel="noopener" data-en="Source" aria-label="Quellcode skyo.dev">Quellcode</a></span></li>
+      <li><a class="name" href="#aegis" data-raum="aegis">AegisCrypt</a><span data-en="Encrypts files on the desktop">Verschlüsselt Dateien am Desktop</span><span class="stapel">C#, WPF, .NET</span><span class="stand"><a href="https://github.com/dev-KTim/AegisCrypt.FileEncryptor" rel="noopener" data-en="Source" aria-label="Quellcode AegisCrypt">Quellcode</a></span></li>
+      <li><a class="name" href="#archiv" data-raum="archiv" data-en="Earlier repos">Frühere Repos</a><span>C-weather, Number-Guesser, YouTube-Copy</span><span class="stapel">C#, HTML, CSS</span><span class="stand"><a href="#archiv" data-raum="archiv" data-en="Links">Links</a></span></li>
+    </ol>
+  </div>
+</div></section>
+
+<section id="ki-videos" aria-label="ki-videos"><div class="inhalt"><img src="filme/ki-videos.jpg" alt="" loading="lazy">
+  <article class="tafel" data-karte data-glas="26 .85 .74">
+    <p class="kopfzeile mono"><span data-en="Private repo. Ask me for a walkthrough.">Privates Repo. Ich zeig es gern.</span></p>
+    <h2>ki-videos</h2>
+    <p data-en="A pipeline that turns a script into a finished 9:16 video: voice, 3D scene, sound, check.">Eine Pipeline, die aus einem Skript ein fertiges 9:16-Video macht: Stimme, 3D-Szene, Ton, Prüfung.</p>
+    <p data-en="<b>The hard part:</b> image and voice have to match to the word. Every spoken word gets a time, and cuts and captions hang on it. Then a script checks loudness, black frames and format."><b>Das Schwere:</b> Bild und Stimme müssen aufs Wort passen. Jedes gesprochene Wort bekommt eine Zeit, daran hängen Schnitt und Untertitel. Danach prüft ein Skript Lautheit, schwarze Bilder und Format.</p>
+    <ul class="zahlen"><li data-en="<b>51</b> effect modules"><b>51</b> Effekt-Bausteine</li><li data-en="<b>≈ 400</b> commits since November"><b>≈ 400</b> Commits seit November</li></ul>
+    <p class="stapel">TypeScript, Remotion, Three.js, Python, Playwright, Blender</p>
+  </article>
+</div></section>
+
+<section id="leitstand" aria-label="Leitstand"><div class="inhalt"><canvas data-szene="leitstand" aria-hidden="true"></canvas>
+  <article class="tafel" data-karte data-glas="26 .85 .74">
+    <p class="kopfzeile mono"><span data-en="Private repo">Privates Repo</span></p>
+    <h2>Leitstand</h2>
+    <p data-en="My own web interface for Claude Code. It shows which agent is working, which is done and which is waiting for me.">Meine eigene Web-Oberfläche für Claude Code. Sie zeigt, welcher Agent arbeitet, welcher fertig ist und welcher auf mich wartet.</p>
+    <p data-en="<b>The hard part:</b> many sessions at once, live and without reloading. The server pushes every step to the browser. If an agent needs permission, a card appears, on the iPhone too."><b>Das Schwere:</b> viele Sitzungen gleichzeitig, live und ohne Neuladen. Der Server schiebt jeden Schritt in den Browser. Braucht ein Agent eine Freigabe, kommt sie als Karte, auch aufs iPhone.</p>
+    <p class="stapel">Node.js, JavaScript, Server-Sent Events, Claude Agent SDK</p>
+    <p class="klein" data-en="In the picture: an example flow.">Im Bild: ein Beispielablauf.</p>
+  </article>
+</div></section>
+
+<section id="ritter" aria-label="Der Ritter von Lindenhain"><div class="inhalt"><img src="filme/ritter.jpg" alt="" loading="lazy">
+  <article class="tafel" data-karte data-glas="26 .85 .74">
+    <p class="kopfzeile mono"><span data-en="Private repo, in progress">Privates Repo, in Arbeit</span></p>
+    <h2>Der Ritter von Lindenhain</h2>
+    <p data-en="A 16-bit action adventure at 640 × 360 pixels. With a sword, a fox called Funke and gifts that stack into combos.">Ein 16-Bit-Action-Adventure in 640 × 360 Pixeln. Mit Schwert, einem Fuchs namens Funke und Gaben, die sich zu Kombos stapeln.</p>
+    <p data-en="<b>The hard part:</b> no engine, no editor. Coloured light, fighting and puzzles are my own Rust. Python generates the maps, and a test mode plays through every chapter."><b>Das Schwere:</b> keine Engine, kein Editor. Farbiges Licht, Kampf und Rätsel sind eigenes Rust. Die Karten erzeugt Python, ein Testmodus spielt jedes Kapitel durch.</p>
+    <p class="stapel">Rust, macroquad, Python</p>
+  </article>
+</div></section>
+
+<section id="seite" aria-label="Diese Seite"><div class="inhalt"><canvas data-szene="quelltext" aria-hidden="true"></canvas>
+  <article class="tafel" data-karte data-glas="26 .85 .74">
+    <p class="kopfzeile mono"><a href="https://github.com/dev-KTim/skyo.dev-portfolio-" rel="noopener" data-en="Source on GitHub">Quellcode auf GitHub</a></p>
+    <h2 data-en="This site">Diese Seite</h2>
+    <p data-en="Glass, letters, light and motion blur are my own shaders. Three.js only does the groundwork.">Glas, Buchstaben, Licht und Bewegungsunschärfe sind eigene Shader. Three.js macht nur den Unterbau.</p>
+    <p data-en="<b>The hard part:</b> glass that really refracts and still runs on a phone. The ball is solved exactly, not sampled. The light under it is computed once at startup."><b>Das Schwere:</b> Glas, das wirklich bricht und trotzdem am Handy läuft. Die Kugel wird exakt gerechnet statt abgetastet. Das Licht unter ihr entsteht einmal beim Laden.</p>
+    <p class="stapel" data-en="WebGL 2, GLSL, JavaScript, Three.js. No build, no external requests.">WebGL 2, GLSL, JavaScript, Three.js. Kein Build, keine externen Anfragen.</p>
+    <p class="taten nur-gl"><button type="button" class="knopf voll" data-tat="code" data-en="Look at the code">Code ansehen</button><button type="button" class="knopf" data-tat="regler" data-en="Bend the shader">Shader verbiegen</button></p>
+  </article>
+</div></section>
+
+<section id="aegis" aria-label="AegisCrypt"><div class="inhalt"><img src="filme/aegis.png" alt="Fenster von AegisCrypt mit drei Knöpfen: Datei verschlüsseln, Datei entschlüsseln, Beenden" loading="lazy">
+  <article class="tafel" data-karte data-glas="26 .85 .74">
+    <p class="kopfzeile mono"><a href="https://github.com/dev-KTim/AegisCrypt.FileEncryptor" rel="noopener" data-en="Source on GitHub">Quellcode auf GitHub</a></p>
+    <h2>AegisCrypt</h2>
+    <p data-en="My biggest C# project: a desktop program that encrypts and decrypts files.">Mein größtes C#-Projekt: ein Desktop-Programm, das Dateien verschlüsselt und wieder entschlüsselt.</p>
+    <p data-en="<b>The hard part:</b> large files without loading them whole. They run through AES piece by piece as a stream. After five wrong passwords the encrypted file is gone."><b>Das Schwere:</b> große Dateien, ohne sie ganz zu laden. Sie laufen als Strom Stück für Stück durch AES. Nach fünf falschen Passwörtern ist die verschlüsselte Datei weg.</p>
+    <p class="stapel">C#, WPF, .NET, AES</p>
+    <p class="klein" data-en="A learning project, not a vault.">Lernprojekt, kein Tresor.</p>
+  </article>
+</div></section>
+
+<section id="archiv" aria-label="Frühere Repos"><div class="inhalt"><canvas data-szene="archiv" aria-hidden="true"></canvas>
+  <article class="tafel" data-karte data-glas="26 .85 .76">
+    <h2 data-en="Earlier repos">Frühere Repos</h2>
+    <ul class="repos">
+      <li><b>C-weather</b> <span class="stapel">C#, WPF, REST</span><br><span data-en="First contact with a real API.">Erster Kontakt mit einer echten API.</span></li>
+      <li><a href="https://github.com/dev-KTim/Number-Guesser-cs" rel="noopener"><b>Number-Guesser</b></a> <span class="stapel" data-en="C#, console">C#, Konsole</span><br><span data-en="Loops, input checks, a number between 1 and 100.">Schleifen, Eingaben prüfen, eine Zahl von 1 bis 100.</span></li>
+      <li><a href="https://github.com/dev-KTim/YouTube-Copy" rel="noopener"><b>YouTube-Copy</b></a> <span class="stapel">HTML, CSS</span><br><span data-en="The very first one. Looks like YouTube, can do nothing.">Das allererste. Sieht aus wie YouTube, kann nichts.</span></li>
+    </ul>
+    <form id="raten" class="raten"><label for="tipp" data-en="Play a round">Eine Runde spielen</label><input id="tipp" type="number" inputmode="numeric" min="1" max="100" placeholder="1–100" autocomplete="off"><button class="knopf voll">Raten</button><output aria-live="polite"></output></form>
+  </article>
+</div></section>
+
+<section id="toolbox" aria-label="Toolbox"><div class="inhalt">
+  <div class="tafel streif" data-karte data-glas="26 .85 .74">
+    <h2>Toolbox</h2>
+    <p id="fund" class="nur-gl" aria-live="off" data-en="Roll the ball over a tool. It tells you where it is used.">Roll die Kugel über ein Werkzeug. Sie sagt, wo es steckt.</p>
+    <ul class="werkzeuge"></ul>
+  </div>
+</div></section>
+
+<section id="weg" aria-label="Weg"><div class="inhalt">
+  <div class="tafel breit" data-karte data-glas="26 .85 .76">
+    <h2 class="fuer-alle" data-en="Path">Weg</h2>
+    <ol class="weg">
+      <li><b data-en="Reading other people's code">Code anderer lesen</b><span data-en="Downloaded tools from GitHub, opened the source, wanted to know how they work.">Werkzeuge von GitHub geladen, Quelltext geöffnet, wissen wollen, wie es geht.</span></li>
+      <li><b data-en="Python, then the web">Python, dann Web</b><span data-en="First scripts, then the YouTube copy and the first version of this site.">Erste Skripte, dann die YouTube-Kopie und die erste Fassung dieser Seite.</span></li>
+      <li><b data-en="C#, .NET and WPF">C#, .NET und WPF</b><span data-en="C-weather talked to an API. AegisCrypt became the biggest program so far.">C-weather sprach mit einer API. AegisCrypt wurde das bis dahin größte Programm.</span></li>
+      <li><b data-en="January 2026: ADMIN INTELLIGENCE">Januar 2026: ADMIN INTELLIGENCE</b><span data-en="First job in IT. Learning what production means.">Erster Job in der IT. Lernen, was Produktivbetrieb heißt.</span></li>
+      <li><b data-en="November 2026: ki-videos">November 2026: ki-videos</b><span data-en="The most code I have ever written for one idea.">So viel Code wie noch nie für eine einzige Idee.</span></li>
+      <li><b data-en="Now: Rust, shaders, 3D on the web">Jetzt: Rust, Shader, 3D im Web</b><span data-en="Building something like that? Write to me.">Baust du so was? Schreib mir.</span></li>
+    </ol>
+    <p class="klein nur-gl" data-en="On the panel: the real Git history of this site.">Auf der Tafel: der echte Git-Verlauf dieser Seite.</p>
+  </div>
+</div></section>
+
+<section id="kontakt" aria-label="Kontakt"><div class="inhalt">
+  <div class="tafel ende" data-karte data-glas="30 .9 .74"><h2 data-en="Write to me.">Schreib mir.</h2><a class="post" href="mailto:application@skyo.dev">application@skyo.dev</a>
+  <p class="wege"><a href="https://github.com/dev-KTim" rel="noopener">GitHub <b>dev-KTim</b></a><a class="leise" href="https://www.tiktok.com/@i6tim" rel="noopener">TikTok @i6tim</a><a class="leise" href="impressum.html" data-en="Legal notice">Impressum</a><a class="leise" href="privacy-policy.html" data-en="Privacy">Datenschutz</a></p></div>
+</div></section>
+</main>
+
+<aside id="quelltext" class="nur-gl" data-glas="26 .9 .84" aria-label="Quelltext" hidden><p class="mono"><b></b><span></span></p><pre class="mono" tabindex="0"><code></code></pre></aside>
+<aside id="regler" class="nur-gl" data-glas="26 .95 .87" aria-label="Regler" hidden>
+  <label><span data-en="Refraction">Brechung</span><output class="mono"></output><input type="range" data-wert="brechung" min="1" max="1.6" step=".002"></label>
+  <label><span data-en="Colour fringe">Farbsaum</span><output class="mono"></output><input type="range" data-wert="saum" min="0" max="8" step=".05"></label>
+  <label><span data-en="Gravity">Schwerkraft</span><output class="mono"></output><input type="range" data-wert="schwerkraft" min="0" max="3" step=".05"></label>
+  <div class="taten"><button type="button" class="knopf" data-tat="draht" aria-pressed="false" data-en="Wireframe">Drahtgitter</button><button type="button" class="knopf" data-tat="normal" data-en="Reset">Zurücksetzen</button></div>
+</aside>
+<aside id="konsole" class="nur-gl mono" data-glas="26 .9 .84" aria-label="Kommandozeile" hidden><div class="ausgabe" role="log" tabindex="0"></div><form><label for="befehl">$</label><input id="befehl" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Befehl"></form></aside>
+<script type="module" src="js/sprache.js"></script>
+<script type="module" src="js/start.js"></script>
+</body></html>
