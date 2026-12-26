@@ -130,7 +130,7 @@ const jetzt = {
       x,
       z.map((l, i) => [i + 1, l]),
       FREI + 114,
-      19.8,
+      17.9,
       H,
     );
   },
@@ -380,4 +380,55 @@ const archiv = {
   },
 };
 
-export const SZENEN = { quelltext, jetzt, aegis, weg, leitstand, aegiscode, archiv };
+// --- Shop: ein Satz wird getippt, darunter hakt sich ab, was daraus entsteht. Ein Ablaufbild, keine echte Ausgabe. ---
+const shop = {
+  ruhe: 8,
+  mal(x, zeit) {
+    const t = zeit % 11,
+      dunkel = '#03301e',
+      satz = sag(['Richte alles ein und', 'bau mit mir mein', 'erstes Video.'], ['Set everything up', 'and build my first', 'video with me.']),
+      schritte = sag(['Skript', 'Stimme', '3D-Szene', 'Prüfung'], ['Script', 'Voice', '3D scene', 'Check']);
+    grund(x, '#12e08a', '#007a4a');
+    kasten(x, 36, FREI + 24, 648, 236, 34, dunkel);
+    let rest = Math.floor(t * 24);
+    satz.forEach((z, i) => {
+      const s = z.slice(0, Math.max(rest, 0)),
+        y = FREI + 78 + i * 62;
+      if (i === 0) text(x, '>', 66, y, 36, '#5effb4', { art: 'Mono' });
+      text(x, s, 106, y, 36, '#fff', { art: 'Mono', dick: 600 });
+      if (rest >= 0 && (rest < z.length || i === 2) && (rest < z.length || t % 1 < 0.6)) {
+        x.fillStyle = '#5effb4';
+        x.fillRect(110 + s.length * 21.6, y - 20, 18, 38);
+      }
+      rest -= z.length;
+    });
+    schritte.forEach((s, i) => {
+      const da = stufe(2.6 + i * 0.7, 2.9 + i * 0.7, t),
+        l = 36 + (i % 2) * 332,
+        o = FREI + 290 + Math.floor(i / 2) * 104;
+      kasten(x, l, o, 316, 84, 26, da > 0.5 ? '#fff' : '#ffffff38');
+      punkt(x, l + 44, o + 42, 18, da > 0.5 ? '#00a862' : '#ffffff60');
+      if (da > 0.5) {
+        x.strokeStyle = '#fff';
+        x.lineWidth = 5;
+        x.beginPath();
+        x.moveTo(l + 36, o + 43);
+        x.lineTo(l + 42, o + 49);
+        x.lineTo(l + 53, o + 36);
+        x.stroke();
+      }
+      text(x, s, l + 78, o + 44, 34, da > 0.5 ? dunkel : '#eafff5', { dick: 800 });
+    });
+    if (HOCH.matches) return; // hoch: Dort liegen Titel und Karte, der Preis steht in der Karte
+    // Preisschild, wippt leicht
+    x.save();
+    x.translate(330, 770);
+    x.rotate(-0.05 + Math.sin(zeit * 1.6) * 0.025);
+    kasten(x, -270, -150, 540, 300, 60, '#fff');
+    text(x, sag('15 €', '€15'), 0, -14, 200, dunkel, { dick: 900, mitte: true });
+    text(x, sag('bald', 'soon'), 0, 104, 44, '#00a862', { dick: 800, mitte: true });
+    x.restore();
+  },
+};
+
+export const SZENEN = { quelltext, jetzt, aegis, weg, leitstand, aegiscode, archiv, shop };

@@ -215,6 +215,20 @@ export const RAEUME = [
     quelle: js('physik.js', 'export class Federn'),
   },
   {
+    id: 'shop',
+    art: 'film',
+    bild: 'shop',
+    heim: [0.29, -0.33],
+    kleinHoch: 0.8,
+    zeilen: { de: [['SHOP'], ['SHOP']] },
+    farbe: h('#f1fff7'),
+    licht: h('#5effb4'),
+    boden: [0.005, 0.014, 0.01],
+    form: 'wuerfel',
+    lage: [-0.15, -0.16, 0.05],
+    quelle: js('szenen.js', 'const shop'),
+  },
+  {
     id: 'kontakt',
     art: 'plakat',
     reihum: [2, 0, 5], // Felder, die in der Kugel wechseln

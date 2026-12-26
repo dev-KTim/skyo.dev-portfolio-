@@ -148,6 +148,13 @@ export function richteEin({ fliege, wecke, messung, wechsel, platz }) {
       },
       { de: 'Mailadresse', en: 'mail address' },
     ],
+    shop: [
+      () => {
+        gehe('shop');
+        return t('Noch nicht zu kaufen. Bald 15 €.', 'Not on sale yet. Soon €15.');
+      },
+      { de: 'das Repository, bald zu kaufen', en: 'the repository, soon for sale' },
+    ],
     code: [
       () =>
         setze('code', !WERTE.code)

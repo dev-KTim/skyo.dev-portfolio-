@@ -1111,3 +1111,11 @@ html:not(.gl) .gross {
   flex-basis: 100%;
   min-height: 1.4em;
 }
+/* sieben Einträge in der Leiste: auf Handys passen sie nur eng nebeneinander */
+@media (max-width: 440px) {
+  .gl #dock a {
+    padding: 0 clamp(3px, 1.6vw - 1px, 7px);
+    font-size: clamp(12px, 3.45vw, 14px);
+    letter-spacing: -0.025em;
+  }
+}
