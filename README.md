@@ -13,3 +13,4 @@ Starten: einen beliebigen Webserver auf diesen Ordner zeigen lassen, z. B. `pyth
 - `js/physik.js`, `js/schrift3d.js`, `js/raum.js`: Kugel, Buchstaben und Räume
 - `js/konsole.js`: Kommandozeile (Taste `/`)
 - `lib/`: three.js r169 (MIT)
+- `ki-videos/`: Seite zum Repository hinter den KI-Videos (Verkauf noch gesperrt, `ki-videos/kauf.js`)

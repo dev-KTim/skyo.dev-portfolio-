@@ -1,0 +1,73 @@
+// Echte Zahlen, Stand 25.12.2026. Nichts gerundet, nichts weggelassen.
+// Slaygirls: Datum, Aufrufe, Likes, geteilt, Kurzname
+export const FOLGEN = [
+  ["2026-12-11",50456,4284,566,"Referat"],
+  ["2026-12-12",9666,638,77,"Jeder steht auf mich"],
+  ["2026-12-13",25877,2011,543,"Der Ex"],
+  ["2026-12-15",5944,386,49,"Weihnachten"],
+  ["2026-12-16",27160,2411,490,"Der Sportlehrer"],
+  ["2026-12-17",12858,523,71,"Verbotenes Wort"],
+  ["2026-12-17",9222,523,35,"Die Slay-Königin"],
+  ["2026-12-18",4267,257,25,"Ausgesperrt"],
+  ["2026-12-18",1239,76,4,"Die Stichwahl"],
+  ["2026-12-19",1277,55,4,"Der Banner"],
+  ["2026-12-20",8795,264,16,"Das Klassenfoto"],
+  ["2026-12-21",1257,65,2,"Checkpoint"],
+  ["2026-12-22",29893,1667,453,"Schweben"],
+  ["2026-12-23",162906,7316,3300,"Großer Kopf"],
+  ["2026-12-23",3666,228,44,"Nur Spießer"],
+  ["2026-12-23",1932,159,31,"29 ziehen ein"],
+  ["2026-12-24",123500,7676,2941,"Eifersucht"],
+  ["2026-12-24",28967,1247,313,"Gute Box"],
+  ["2026-12-24",9017,386,46,"Die Villa"],
+  ["2026-12-24",8109,387,102,"Bin gleich da"],
+  ["2026-12-24",7864,405,103,"Auf Gelesen"],
+  ["2026-12-24",3435,157,21,"Das Geschenk"],
+  ["2026-12-24",548,66,5,"Jeder Kommentar"],
+];
+// Gespeicherte Änderungen (Commits) pro Tag ab 1.11.2026
+export const TAGE = [28,14,12,29,6,4,0,10,9,1,1,1,21,1,4,0,0,3,0,0,1,0,5,4,6,5,7,10,0,0,0,0,0,2,6,6,12,0,0,6,14,29,3,13,15,0,10,15,4,8,17,18,22,32,1];
+// Folge „Großer Kopf“ aus der Regiedatei: Schnittzeiten, Name jeder Einstellung im Code, gesprochene Zeilen
+export const FILM = {
+  dauer: 68.12, bilder: 2045,
+  schnitte: [0.0,0.9,1.88,3.75,4.81,5.53,6.85,8.51,9.83,10.95,11.9,12.56,13.69,15.24,16.57,17.74,18.35,19.47,20.58,21.85,22.69,24.26,24.99,25.87,26.53,27.1,27.81,29.34,30.01,30.87,32.21,32.97,34.31,35.55,36.35,37.19,37.88,38.92,39.58,40.11,40.69,41.58,43.1,44.0,45.34,46.27,47.03,48.52,49.26,50.82,52.47,53.79,55.37,56.45,57.77,58.7,59.74,61.48,62.22,63.04,64.76,65.69,66.72],
+  namen: ["hook","tom_waechst","wenn_du_angibst","grah","angeber_auto","schwarm_schaut","passt_nicht","klasse","leonie_waechst","leonie_klemmt","und_ich","nie_an","nur_die_wahrheit","kopf_schatten","im_schatten","volumen_makro","babe","teilen","dritte_person","steht_auf_dich","spiegel","weil_ich","die_schoenste","die_kluegste","die","aua","du_steckst","tuer_zu_klein","windet_sich","mir_passiert","naemlich","bescheidenste","wende","merkt_es","sarah_frage","dein_kopf","nein_nein","kippt","klingel","erstarrt","das_ist_leon","von_oben","sag_was_nettes","jemand_anderen","gehts_weg","fast_so_huebsch","waechst_wieder","fast","ohne_dich","schrumpft_j","ohne_dich_s","schrumpft_s","tuer_auf","leon_nah","drei_tore","beide_starren","womit_gibst_du_an","sei_ehrlich","drei_tore_frage","schoenster_kopf","der_stadt","jaylin_ruf","loop"],
+  zeilen: [
+    ["Jaylin","In my hood … wächst dein Kopf, wenn du angibst.",0.05,3.56],
+    ["Jaylin","Der da wollte seinen Schwarm beeindrucken. Jetzt passt er nicht mehr ins Auto.",4.93,8.33],
+    ["Jaylin","Und Leonie so: „Ich hab gar nicht gelernt.“ Eins plus.",8.63,11.69],
+    ["Jaylin","Und ich? Ich geb nie an. Ich sag nur die Wahrheit.",12.02,14.68],
+    ["Sarah","Jaylin. Dein Kopf wirft Schatten.",15.36,17.56],
+    ["Jaylin","Das ist Volumen, Babe.",17.86,19.29],
+    ["Sarah","Geh auf Teilen, dann auf WhatsApp. Die dritte Person steht auf dich.",19.59,22.57],
+    ["Jaylin","Gleich holt mich Leon ab. Weil ich die Schönste bin. Die Klügste. Die … Aua!",22.96,27.63],
+    ["Sarah","Du steckst in der Tür.",27.93,29.15],
+    ["Jaylin","Die Tür ist zu klein!",29.46,30.69],
+    ["Sarah","Mir passiert das nie. Ich bin nämlich die Bescheidenste von allen.",30.99,34.23],
+    ["Jaylin","Sarah? Dein Kopf.",36.47,37.7],
+    ["Sarah","Nein. Nein, nein, nein!",38.0,39.5],
+    ["Jaylin","Das ist Leon! Der darf mich so nicht sehen!",40.81,42.88],
+    ["Sarah","Sag was Nettes. Über jemand anderen. Dann geht’s weg.",43.22,46.08],
+    ["Jaylin","Du bist fast so hübsch wie ich.",46.39,48.0],
+    ["Sarah","Fast?!",48.64,48.96],
+    ["Jaylin","Okay. Ohne dich wär ich nur halb so mutig.",49.38,51.85],
+    ["Sarah","Und ohne dich wär mir immer langweilig.",52.69,54.85],
+    ["Leon","Hi. Ich hab heute übrigens drei Tore geschossen.",56.03,59.24],
+    ["Sarah","Womit gibst du vor deinem Schwarm an? Sei ehrlich!",59.86,62.04],
+    ["Jaylin","Drei Tore? Ich hab den schönsten Kopf der Stadt!",62.34,65.12],
+    ["Sarah","Jaylin!",65.81,66.37],
+    ["Jaylin","Slay! Denn …",66.84,67.89],
+  ],
+};
+// Kamera-Rezepte aus bibliothek/kameras.json (a = Abstand in Motivgrößen, h = Grad von oben, d = Drehung, f = Brennwinkel)
+export const KAMERAS = [
+  {name: 'Drohne, Kreisflug', gut: 'Zeigt einen Ort rundherum. Gut für den Anfang.', text: 'Bogen 50° um das Motiv, Abstand 3,2 auf 3,0, 32° bis 36° von oben', a: [3.2, 3], h: [32, 36], d: [-25, 25]},
+  {name: 'Push-in', gut: 'Geht langsam näher ran. Gut, wenn jemand etwas Wichtiges sagt.', text: 'Abstand 3 auf 2, auf Augenhöhe, dabei 4° Drift', a: [3, 2], h: [7, 6], d: [18, 22]},
+  {name: 'Crash-Zoom', gut: 'Springt plötzlich ran. Gut für Schreck und Pointe.', text: 'Abstand 4,2 auf 1,9, Brennwinkel +8 auf −6, schnell los und weich aus', a: [4.2, 1.9], h: [12, 8], d: [-20, -16], f: [8, -6], schnell: 1},
+  {name: 'Kran hoch', gut: 'Fängt am Boden an und steigt. Gut für die Auflösung am Ende.', text: 'Höhenwinkel 4° auf 44°, Abstand 2,5 auf 3,4', a: [2.5, 3.4], h: [4, 44], d: [24, 30]},
+  {name: 'Von oben', gut: 'Schaut fast senkrecht runter. Gut, wenn man den Grundriss verstehen soll.', text: '84° von oben, nie genau 90°, dabei 20° Drehung, Abstand 3,2 auf 2,7', a: [3.2, 2.7], h: [84, 84], d: [0, 20]},
+  {name: 'Vorbeiflug', gut: 'Zieht seitlich vorbei. Gut für Tempo und Ortswechsel.', text: '3,2 Motivgrößen quer vorbei, 1,9 Abstand, der Blick bleibt am Motiv', a: [1.9, 1.9], h: [9, 9], d: [0, 0], quer: [-1.6, 1.6]},
+  {name: 'Dolly-Zoom', gut: 'Das Haus bleibt gleich groß, dahinter verzieht sich alles. Gut, wenn jemand etwas begreift.', text: 'Abstand 2 auf 4, der Brennwinkel gleicht aus', a: [2, 4], h: [8, 8], d: [20, 20], halten: 1},
+  {name: 'Untersicht', gut: 'Schaut von unten hoch. Gut, wenn etwas groß wirken soll.', text: '10° auf 4° von unten, Bogen 16°, Abstand 2,1 auf 1,9', a: [2.1, 1.9], h: [-10, -4], d: [-8, 8]},
+  {name: 'Pull-back', gut: 'Fährt weit zurück. Gut, um zu zeigen, wie klein etwas ist.', text: 'Abstand 1,5 auf 5, 12° bis 24° von oben', a: [1.5, 5], h: [12, 24], d: [-14, -8]},
+];
